@@ -36,6 +36,17 @@ Then place the widget where you like it:
 omarchy bar move xiaowei2479.background-lock --section center
 ```
 
+## Uninstall
+
+```bash
+omarchy plugin remove xiaowei2479.background-lock
+```
+
+This removes the plugin only; your settings in
+`~/.local/state/omarchy/settings/background-lock.json` are kept, so
+re-installing picks up where you left off. Delete that file (and
+`~/.local/state/omarchy/sun-theme-state.json`) if you want a clean slate.
+
 ## Usage
 
 Click the sun/moon pill in the bar to open the panel:
@@ -73,6 +84,8 @@ re-applies on change.
   period wallpaper is re-applied (background lock).
 - The bar widget reads a small state file
   (`~/.local/state/omarchy/sun-theme-state.json`) to render the pill and panel.
+
+![Background Lock panel](preview.png)
 
 ## Requirements
 
