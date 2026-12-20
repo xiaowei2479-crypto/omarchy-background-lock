@@ -30,8 +30,13 @@ function slugToName(slug) {
 }
 
 // "Rose Pine" -> "rose-pine"
+// Whitelist [a-z0-9._-]: the slug is interpolated into `sh -c find ...`
+// commands (Panel.wallpaperFindCmd), so shell metacharacters from a
+// hand-edited config (backticks, $(), ;) must not survive.
 function nameToSlug(name) {
-  return String(name || "").trim().toLowerCase().replace(/\s+/g, "-")
+  return String(name || "").trim().toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9._-]/g, "")
 }
 
 // ---------------------------------------------------------------------------
@@ -106,9 +111,15 @@ function epochToday(hhmm24) {
 }
 
 // "HH:MM" (24h) -> epoch seconds for that time tomorrow (local).
-// Mirrors the bash scheduler's "+86400" approximation across DST boundaries.
+// Date arithmetic, not +86400, so the wall-clock time stays correct
+// across DST transitions.
 function epochTomorrow(hhmm24) {
-  return epochToday(hhmm24) + 86400
+  var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm24 || "").trim())
+  if (!m) return 0
+  var d = new Date()
+  d.setDate(d.getDate() + 1)
+  d.setHours(parseInt(m[1], 10), parseInt(m[2], 10), 0, 0)
+  return Math.floor(d.getTime() / 1000)
 }
 
 // Basename without extension, humanized ("3-omarchy-plants.png" -> "3. omarchy plants")
@@ -186,6 +197,9 @@ function computeSchedule(sun, config, nowEpoch) {
     period: period,
     current_theme: theme,
     next_label: label,
+    // Structured boundary kind for the UI to translate (next_label is the
+    // legacy Chinese string, kept for backward compatibility).
+    next_boundary: period === "day" ? "sunset" : "sunrise",
     next_epoch: nextEpoch,
     updated: nowEpoch,
     day_wallpaper: config.day_wallpaper,
