@@ -32,6 +32,7 @@ Rectangle {
     color: Qt.rgba(0, 0, 0, 0.55)
     Text {
       anchors.centerIn: parent
+      textFormat: Text.PlainText
       text: previewRoot.label
       font.pixelSize: Style.font.caption
       font.family: Style.font.family

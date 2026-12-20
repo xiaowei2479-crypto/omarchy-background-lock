@@ -1,0 +1,22 @@
+{
+  "hero.day": "☀ Day",
+  "hero.night": "🌙 Night",
+  "hero.nextSwitch": "Next switch %1",
+  "section.day": "Day",
+  "section.night": "Night",
+  "section.manual": "Manual switch",
+  "section.schedule": "Schedule",
+  "day.theme": "Day theme",
+  "day.wallpaper": "Day wallpaper",
+  "night.theme": "Night theme",
+  "night.wallpaper": "Night wallpaper",
+  "wallpaper.themeDefault": "(Theme default)",
+  "button.day": "☀ Day",
+  "button.night": "🌙 Night",
+  "manual.note": "After a manual switch, the schedule resumes at the next sunrise/sunset",
+  "schedule.sunrise": "Sunrise",
+  "schedule.sunset": "Sunset",
+  "schedule.tomorrowSunrise": "Tomorrow's sunrise",
+  "schedule.updated": "Updated %1",
+  "widget.tooltip": "Current: %1"
+}
