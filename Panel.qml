@@ -38,6 +38,16 @@ Panel {
   property var dayWallpaperCatalog: []
   property var nightWallpaperCatalog: []
 
+  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+
+  // Strip markup metacharacters from strings handed to Omarchy-owned
+  // components (PanelHero, Dropdown, ...): their internal Text format is
+  // outside this plugin's control, and theme/wallpaper names come from the
+  // filesystem and the config file.
+  function plain(s) {
+    return String(s == null ? "" : s).replace(/[<>&]/g, "")
+  }
+
   function open() {
     openedFromHotkey = false
     root.controller.show()
@@ -128,10 +138,10 @@ Panel {
 
   // Wallpaper option list for a dropdown: empty string means "theme default"
   function wallpaperOptions(catalog) {
-    var opts = [{ value: "", label: "（主题默认）" }]
+    var opts = [{ value: "", label: strings.t("wallpaper.themeDefault") }]
     for (var i = 0; i < (catalog || []).length; i++) {
       var p = catalog[i]
-      opts.push({ value: p, label: Model.wallpaperLabel(p) })
+      opts.push({ value: p, label: plain(Model.wallpaperLabel(p)) })
     }
     return opts
   }
@@ -221,8 +231,8 @@ Panel {
           // ---- Hero: icon + title + status ----
           PanelHero {
             title: "Background Lock"
-            meta: (root.schedule.period === "night" ? "🌙 夜晚" : "☀ 白天") + " · " + (root.schedule.current_theme || "")
-            detail: root.schedule.next_epoch ? ("下次切换 " + Model.epochToTime(root.schedule.next_epoch)) : ""
+            meta: (root.schedule.period === "night" ? strings.t("hero.night") : strings.t("hero.day")) + " · " + plain(root.schedule.current_theme || "")
+            detail: root.nextSwitchText()
             foreground: root.bar ? root.bar.foreground : Color.foreground
           }
 
@@ -230,16 +240,16 @@ Panel {
 
           // ---- Day config ----
           PanelSectionHeader {
-            text: "白天"
+            text: strings.t("section.day")
             foreground: root.bar ? root.bar.foreground : Color.foreground
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
           }
 
           Dropdown {
             width: parent.width
-            label: "白天主题"
+            label: strings.t("day.theme")
             fontFamily: Style.font.family
-            options: root.themeCatalog.map(function(t) { return { value: t.slug, label: t.name } })
+            options: root.themeCatalog.map(function(t) { return { value: t.slug, label: plain(t.name) } })
             value: root.config.day_theme ? slugOf(root.config.day_theme) : ""
             onChanged: function(v) {
               var name = nameOf(v)
@@ -249,7 +259,7 @@ Panel {
 
           Dropdown {
             width: parent.width
-            label: "白天壁纸"
+            label: strings.t("day.wallpaper")
             fontFamily: Style.font.family
             options: root.wallpaperOptions(root.dayWallpaperCatalog)
             value: root.config.day_wallpaper || ""
@@ -258,7 +268,7 @@ Panel {
 
           WallpaperPreview {
             source: root.config.day_wallpaper || root.dayWallpaperPath
-            label: "白天壁纸"
+            label: strings.t("day.wallpaper")
             fg: root.bar ? root.bar.foreground : Color.foreground
             width: parent.width
           }
@@ -267,16 +277,16 @@ Panel {
 
           // ---- Night config ----
           PanelSectionHeader {
-            text: "夜晚"
+            text: strings.t("section.night")
             foreground: root.bar ? root.bar.foreground : Color.foreground
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
           }
 
           Dropdown {
             width: parent.width
-            label: "夜晚主题"
+            label: strings.t("night.theme")
             fontFamily: Style.font.family
-            options: root.themeCatalog.map(function(t) { return { value: t.slug, label: t.name } })
+            options: root.themeCatalog.map(function(t) { return { value: t.slug, label: plain(t.name) } })
             value: root.config.night_theme ? slugOf(root.config.night_theme) : ""
             onChanged: function(v) {
               var name = nameOf(v)
@@ -286,7 +296,7 @@ Panel {
 
           Dropdown {
             width: parent.width
-            label: "夜晚壁纸"
+            label: strings.t("night.wallpaper")
             fontFamily: Style.font.family
             options: root.wallpaperOptions(root.nightWallpaperCatalog)
             value: root.config.night_wallpaper || ""
@@ -295,7 +305,7 @@ Panel {
 
           WallpaperPreview {
             source: root.config.night_wallpaper || root.nightWallpaperPath
-            label: "夜晚壁纸"
+            label: strings.t("night.wallpaper")
             fg: root.bar ? root.bar.foreground : Color.foreground
             width: parent.width
           }
@@ -304,7 +314,7 @@ Panel {
 
           // ---- Manual switch ----
           PanelSectionHeader {
-            text: "手动切换"
+            text: strings.t("section.manual")
             foreground: root.bar ? root.bar.foreground : Color.foreground
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
           }
@@ -313,19 +323,20 @@ Panel {
             spacing: Style.space(8)
             width: parent.width
             Button {
-              text: "☀ 白天"
+              text: strings.t("button.day")
               width: (parent.width - Style.space(8)) / 2
               onClicked: root.manualDay()
             }
             Button {
-              text: "🌙 夜晚"
+              text: strings.t("button.night")
               width: (parent.width - Style.space(8)) / 2
               onClicked: root.manualNight()
             }
           }
 
           Text {
-            text: "手动切换后，日出/日落仍会自动切回"
+            textFormat: Text.PlainText
+            text: strings.t("manual.note")
             font.family: Style.font.family
             font.pixelSize: Style.font.caption
             color: root.bar ? Qt.darker(root.bar.foreground, 1.4) : Color.muted
@@ -335,7 +346,7 @@ Panel {
 
           // ---- Schedule info ----
           PanelSectionHeader {
-            text: "切换依据"
+            text: strings.t("section.schedule")
             foreground: root.bar ? root.bar.foreground : Color.foreground
             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
           }
@@ -346,18 +357,19 @@ Panel {
             rowSpacing: Style.space(4)
             width: parent.width
 
-            Text { text: "日出"; font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? Qt.darker(root.bar.foreground, 1.4) : Color.muted }
-            Text { text: Model.hour12(root.schedule.sunrise); font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? root.bar.foreground : Color.foreground }
+            Text { textFormat: Text.PlainText; text: strings.t("schedule.sunrise"); font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? Qt.darker(root.bar.foreground, 1.4) : Color.muted }
+            Text { textFormat: Text.PlainText; text: root.schedule.sunrise || ""; font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? root.bar.foreground : Color.foreground }
 
-            Text { text: "日落"; font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? Qt.darker(root.bar.foreground, 1.4) : Color.muted }
-            Text { text: Model.hour12(root.schedule.sunset); font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? root.bar.foreground : Color.foreground }
+            Text { textFormat: Text.PlainText; text: strings.t("schedule.sunset"); font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? Qt.darker(root.bar.foreground, 1.4) : Color.muted }
+            Text { textFormat: Text.PlainText; text: root.schedule.sunset || ""; font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? root.bar.foreground : Color.foreground }
 
-            Text { text: "明日日出"; font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? Qt.darker(root.bar.foreground, 1.4) : Color.muted }
-            Text { text: Model.hour12(root.schedule.tomorrow_sunrise); font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? root.bar.foreground : Color.foreground }
+            Text { textFormat: Text.PlainText; text: strings.t("schedule.tomorrowSunrise"); font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? Qt.darker(root.bar.foreground, 1.4) : Color.muted }
+            Text { textFormat: Text.PlainText; text: root.schedule.tomorrow_sunrise || ""; font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? root.bar.foreground : Color.foreground }
           }
 
           Text {
-            text: root.schedule.updated ? ("更新于 " + new Date(root.schedule.updated * 1000).toLocaleString()) : ""
+            textFormat: Text.PlainText
+            text: root.schedule.updated ? strings.t("schedule.updated").arg(new Date(root.schedule.updated * 1000).toLocaleString()) : ""
             font.family: Style.font.family
             font.pixelSize: Style.font.caption
             color: root.bar ? Qt.darker(root.bar.foreground, 1.4) : Color.muted
@@ -368,6 +380,16 @@ Panel {
   }
 
 
+
+  // "Next switch HH:MM" plus the boundary name when the service provides a
+  // structured next_boundary ("sunrise"/"sunset"); absent on older state.
+  function nextSwitchText() {
+    if (!root.schedule.next_epoch) return ""
+    var text = strings.t("hero.nextSwitch").arg(Model.epochToTime(root.schedule.next_epoch))
+    var b = root.schedule.next_boundary
+    if (b === "sunrise" || b === "sunset") text += " · " + strings.t("schedule." + b)
+    return text
+  }
 
   // slug helpers
   function slugOf(displayName) {

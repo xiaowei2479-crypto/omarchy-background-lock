@@ -1,0 +1,22 @@
+{
+  "hero.day": "☀ 白天",
+  "hero.night": "🌙 夜晚",
+  "hero.nextSwitch": "下次切换 %1",
+  "section.day": "白天",
+  "section.night": "夜晚",
+  "section.manual": "手动切换",
+  "section.schedule": "切换依据",
+  "day.theme": "白天主题",
+  "day.wallpaper": "白天壁纸",
+  "night.theme": "夜晚主题",
+  "night.wallpaper": "夜晚壁纸",
+  "wallpaper.themeDefault": "（主题默认）",
+  "button.day": "☀ 白天",
+  "button.night": "🌙 夜晚",
+  "manual.note": "手动切换后，日出/日落仍会自动切回",
+  "schedule.sunrise": "日出",
+  "schedule.sunset": "日落",
+  "schedule.tomorrowSunrise": "明日日出",
+  "schedule.updated": "更新于 %1",
+  "widget.tooltip": "当前: %1"
+}

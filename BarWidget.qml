@@ -30,6 +30,15 @@ BarWidget {
   // Loaded state from sun-theme-state.json (written by this plugin's Service.qml)
   property var schedule: ({})
 
+  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+
+  // Strip markup metacharacters from strings handed to Omarchy-owned
+  // components (the tooltip's internal Text format is outside our control);
+  // the theme name comes from the config file.
+  function plain(s) {
+    return String(s == null ? "" : s).replace(/[<>&]/g, "")
+  }
+
   // Panel behaviour (mirrors the weather widget's wiring)
   readonly property bool opened: panel.item ? panel.item.opened === true : false
 
@@ -59,19 +68,9 @@ BarWidget {
     if ("nightWallpaperPath" in target) target.nightWallpaperPath = root.nightWallpaperPath
   }
 
-  // Read the schedule JSON when the panel opens and on a timer so the pill
-  // stays fresh after sunrise/sunset switches.
-  function refresh() {
-    stateFile.reload()
-  }
-
-  Timer {
-    interval: 60000
-    repeat: true
-    running: true
-    onTriggered: root.refresh()
-  }
-
+  // The state FileView below watches the file and reloads on every write;
+  // the service rewrites the state on every tick and period flip, so no
+  // polling timer is needed here (an idle widget starts no timers).
   FileView {
     id: stateFile
     path: root.statePath
@@ -103,7 +102,7 @@ BarWidget {
     // Sun by day, moon by night; falls back to a sparkle when unknown.
     text: root.schedule.period === "night" ? "" : (root.schedule.period === "day" ? "" : "")
     slotSize: Style.bar.statusSlot
-    tooltipText: root.schedule.current_theme ? ("当前: " + root.schedule.current_theme) : ""
+    tooltipText: root.schedule.current_theme ? strings.t("widget.tooltip").arg(plain(root.schedule.current_theme)) : ""
 
     onPressed: function(b) {
       if (b === Qt.LeftButton) root.togglePanel()
