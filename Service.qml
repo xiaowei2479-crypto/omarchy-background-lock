@@ -263,9 +263,18 @@ Item {
 
   function applyWallpaper() {
     if (root.pendingWallpaper === "") { root.applyingOwn = false; return }
-    if (bgSetProc.running) return
+    // If a bg-set is already in flight (e.g. the lock debounce fired first),
+    // retry shortly instead of returning — returning here would leave
+    // applyingOwn stuck true and permanently disable the background lock.
+    if (bgSetProc.running) { bgRetryTimer.restart(); return }
     bgSetProc.command = ["omarchy", "theme", "bg", "set", root.pendingWallpaper]
     bgSetProc.running = true
+  }
+
+  Timer {
+    id: bgRetryTimer
+    interval: 500
+    onTriggered: root.applyWallpaper()
   }
 
   Process {
@@ -297,7 +306,8 @@ Item {
     onTriggered: {
       var wallpaper = root.schedule.period === "night" ? root.schedule.night_wallpaper : root.schedule.day_wallpaper
       if (wallpaper === "") return
-      if (bgSetProc.running) return
+      // Re-arm instead of dropping the lock when a bg-set is still running.
+      if (bgSetProc.running) { lockDebounce.restart(); return }
       bgSetProc.command = ["omarchy", "theme", "bg", "set", wallpaper]
       bgSetProc.running = true
     }
