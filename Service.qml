@@ -98,7 +98,10 @@ Item {
 
   function fetchSun() {
     if (sunProc.running) { root.sunFetchPending = true; return }
-    sunProc.command = ["curl", "-fsS", "--max-time", "8", "https://wttr.in/" + root.locationQuery + "?format=j1"]
+    // --max-filesize caps the buffered response (marketplace review: the shell
+    // buffers the whole reply before parsing, so an oversized response would
+    // consume desktop shell memory; wttr.in j1 is ~100 KB, cap at 1 MB).
+    sunProc.command = ["curl", "-fsS", "--max-time", "8", "--max-filesize", "1048576", "https://wttr.in/" + root.locationQuery + "?format=j1"]
     sunProc.running = true
   }
 
@@ -337,10 +340,12 @@ Item {
 
   // Writes `content` to the state file, passing it via argv (not stdin — a
   // stdin pipe would need closing and can leave the process stuck running).
+  // Write-then-rename: atomic (no partial state on failure) and rename
+  // replaces a symlink at the destination instead of writing through it.
   Process {
     id: stateWriter
     property string content: ""
-    command: ["sh", "-c", "mkdir -p \"$(dirname \"$2\")\" && printf %s \"$1\" > \"$2\"", "w", stateWriter.content, root.statePath]
+    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && t=\"$d/.state.$$.tmp\" && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", stateWriter.content, root.statePath]
     onExited: function(code) {
       if (stateWriter.content !== root.pendingStateJson) root.stateWriteTimer.restart()
     }

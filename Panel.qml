@@ -417,19 +417,21 @@ Panel {
     stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.onNightWallpapersLoaded(text) }
   }
 
-  // Writes the config file via argv (no stdin pipe to close); the FileView
-  // watch reloads it afterwards.
+  // Writes the config file via argv (no stdin pipe to close), atomically
+  // (temp file + rename: no partial writes, never writes through a symlink);
+  // the FileView watch reloads it afterwards.
   Process {
     id: configWriter
     property string content: ""
-    command: ["sh", "-c", "mkdir -p \"$(dirname \"$2\")\" && printf %s \"$1\" > \"$2\"", "w", configWriter.content, root.configPath]
+    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && t=\"$d/.cfg.$$.tmp\" && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", configWriter.content, root.configPath]
     onExited: function(code) { configFile.reload() }
   }
 
-  // Writes the manual-switch request file; the service watches it and applies.
+  // Writes the manual-switch request file (same atomic write); the service
+  // watches it and applies.
   Process {
     id: manualReqWriter
     property string content: ""
-    command: ["sh", "-c", "mkdir -p \"$(dirname \"$2\")\" && printf %s \"$1\" > \"$2\"", "w", manualReqWriter.content, root.manualRequestPath]
+    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && t=\"$d/.req.$$.tmp\" && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", manualReqWriter.content, root.manualRequestPath]
   }
 }
