@@ -27,5 +27,6 @@
   "location.auto": "Automático",
   "location.source.custom": "Anulación del plugin",
   "location.source.weather": "Widget del tiempo",
-  "location.source.ip": "IP automática"
+  "location.source.ip": "IP automática",
+  "preview.none": "Sin vista previa"
 }

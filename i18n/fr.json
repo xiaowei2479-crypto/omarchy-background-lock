@@ -27,5 +27,6 @@
   "location.auto": "Auto",
   "location.source.custom": "Forcé par le plugin",
   "location.source.weather": "Widget météo",
-  "location.source.ip": "IP auto"
+  "location.source.ip": "IP auto",
+  "preview.none": "Aucun aperçu"
 }

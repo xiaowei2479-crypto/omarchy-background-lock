@@ -27,5 +27,6 @@
   "location.auto": "自動",
   "location.source.custom": "プラグインの上書き",
   "location.source.weather": "天気ウィジェット",
-  "location.source.ip": "IP 自動"
+  "location.source.ip": "IP 自動",
+  "preview.none": "プレビューなし"
 }
