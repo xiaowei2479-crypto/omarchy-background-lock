@@ -157,7 +157,8 @@ Panel {
       day_theme: root.config.day_theme,
       night_theme: root.config.night_theme,
       day_wallpaper: root.config.day_wallpaper,
-      night_wallpaper: root.config.night_wallpaper
+      night_wallpaper: root.config.night_wallpaper,
+      location: root.config.location
     }
     mutator(c)
     configWriter.content = Model.buildConfig(c)
@@ -176,6 +177,29 @@ Panel {
   }
   function saveNightWallpaper(path) {
     updateConfig(function(c) { c.night_wallpaper = path })
+  }
+
+  // ---- location ------------------------------------------------------------
+  // The panel edits the shared weather-widget location through the canonical
+  // omarchy-weather-location CLI (name only; the weather panel's picker owns
+  // coordinates). The service watches weather.json and refetches sun times;
+  // the state file then carries the effective label + source for display.
+  // (Advanced: a "location" key in the plugin config overrides everything.)
+  function saveLocation(place) {
+    place = String(place || "").trim()
+    locationWriter.command = place === ""
+      ? ["omarchy-weather-location", "--clear"]
+      : ["omarchy-weather-location", "--set", place]
+    if (!locationWriter.running) locationWriter.running = true
+  }
+
+  function locationText() {
+    var label = root.schedule.location_label || strings.t("location.auto")
+    var src = root.schedule.location_source
+    var key = src === "custom" ? "location.source.custom"
+      : src === "weather" ? "location.source.weather"
+      : src === "ip" ? "location.source.ip" : ""
+    return key === "" ? label : label + " · " + strings.t(key)
   }
 
   // ---- manual switch --------------------------------------------------------
@@ -380,6 +404,30 @@ Panel {
 
             Text { textFormat: Text.PlainText; text: strings.t("schedule.tomorrowSunrise"); font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? Qt.darker(root.bar.foreground, 1.4) : Color.muted }
             Text { textFormat: Text.PlainText; text: root.schedule.tomorrow_sunrise || ""; font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? root.bar.foreground : Color.foreground }
+
+            Text { textFormat: Text.PlainText; text: strings.t("location.label"); font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? Qt.darker(root.bar.foreground, 1.4) : Color.muted }
+            Text { textFormat: Text.PlainText; text: root.locationText(); font.family: Style.font.family; font.pixelSize: Style.font.caption; color: root.bar ? root.bar.foreground : Color.foreground }
+          }
+
+          TextField {
+            id: locationField
+            width: parent.width
+            font.family: Style.font.family
+            font.pixelSize: Style.font.caption
+            color: root.bar ? root.bar.foreground : Color.foreground
+            placeholderTextColor: root.bar ? Qt.darker(root.bar.foreground, 1.4) : Color.muted
+            placeholderText: strings.t("location.placeholder")
+            background: Rectangle {
+              radius: Style.space(6)
+              color: Color.background
+              border.color: locationField.activeFocus ? (root.bar ? root.bar.foreground : Color.foreground) : Qt.darker(root.bar ? root.bar.foreground : Color.foreground, 1.6)
+              border.width: 1
+            }
+            onAccepted: {
+              root.saveLocation(text)
+              text = ""  // the placeholder shows the effective location again
+              focus = false
+            }
           }
 
           Text {
@@ -448,5 +496,10 @@ Panel {
     id: manualReqWriter
     property string content: ""
     command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && t=$(mktemp \"$d/.req.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", manualReqWriter.content, root.manualRequestPath]
+  }
+
+  // Applies a panel-entered location to the shared weather-widget setting.
+  Process {
+    id: locationWriter
   }
 }

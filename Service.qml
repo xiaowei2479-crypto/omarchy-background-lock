@@ -38,6 +38,9 @@ Item {
   property var sunTimes: null        // { sunrise, sunset, tomorrowSunrise } in 24h "HH:MM"
   property var schedule: ({})
   property string locationQuery: ""  // wttr.in path segment ("" = IP auto-detect)
+  property string locationLabel: ""  // human-readable location, for the panel
+  property string locationSource: "" // "custom" | "weather" | "ip"
+  property var weatherLoc: ({})      // parsed weather.json { name, latitude, longitude }
   property bool sunFetched: false    // first fetch waits for the weather location
   property string lastAppliedPeriod: ""
   property bool applyingOwn: false
@@ -77,7 +80,35 @@ Item {
       return
     }
     root.config = Model.parseConfig(text, root.home)
+    recomputeLocation()  // a config location override takes precedence
     tick(true)  // config changed: re-apply the current period
+  }
+
+  // Resolve the effective location: the config's own override wins, then the
+  // shared weather-widget location (coordinates preferred), then IP
+  // auto-detect. Refetch sun times whenever the effective query changes.
+  function recomputeLocation() {
+    var custom = String(root.config.location || "").trim()
+    var query, label, source
+    if (custom) {
+      query = Model.wttrLocationQuery(custom)
+      label = custom
+      source = "custom"
+    } else {
+      var w = root.weatherLoc
+      query = Model.wttrLocationQuery(w.name, w.latitude, w.longitude)
+      label = String(w.name || "").trim()
+      source = query === "" ? "ip" : "weather"
+      if (source === "ip") label = ""
+    }
+    var changed = query !== root.locationQuery
+    root.locationQuery = query
+    root.locationLabel = label
+    root.locationSource = source
+    if (changed || !root.sunFetched) {
+      root.sunFetched = true
+      fetchSun()
+    }
   }
 
   function seedConfig() {
@@ -117,17 +148,8 @@ Item {
   }
 
   function onWeather(text) {
-    var w = Model.parseState(text)
-    var name = String(w.name || "").trim()
-    var query = name ? encodeURIComponent(name) : ""
-    var changed = query !== root.locationQuery
-    root.locationQuery = query
-    // Fetch on first location resolution (so the first query already uses the
-    // configured place instead of IP auto-detect) and whenever it changes.
-    if (changed || !root.sunFetched) {
-      root.sunFetched = true
-      fetchSun()
-    }
+    root.weatherLoc = Model.parseState(text)
+    recomputeLocation()
   }
 
   // ---- sun times (wttr.in) -------------------------------------------------
@@ -241,6 +263,8 @@ Item {
       root.overrideUntil = 0
     }
     var s = Model.computeSchedule(root.sunTimes, root.config, now)
+    s.location_label = root.locationLabel
+    s.location_source = root.locationSource
     // Apply the override on top of the time-based period.
     if (root.overridePeriod !== "" && root.overridePeriod !== s.period) {
       s.period = root.overridePeriod

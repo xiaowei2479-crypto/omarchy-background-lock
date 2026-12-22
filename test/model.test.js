@@ -27,7 +27,7 @@ eq(slugToName("tokyo-night"), "Tokyo Night", "slugToName basic")
 // ---- config ----------------------------------------------------------------
 {
   const c = parseConfig("", "/home/u")
-  eq(c, { day_theme: "", night_theme: "", day_wallpaper: "", night_wallpaper: "" },
+  eq(c, { day_theme: "", night_theme: "", day_wallpaper: "", night_wallpaper: "", location: "" },
     "parseConfig of empty text yields inert defaults (no fake wallpaper paths)")
 }
 {
@@ -36,8 +36,8 @@ eq(slugToName("tokyo-night"), "Tokyo Night", "slugToName basic")
   eq(c.night_theme, "", "parseConfig leaves missing night_theme empty")
 }
 {
-  const round = parseConfig(buildConfig({ day_theme: "A", night_theme: "B", day_wallpaper: "/x.png", night_wallpaper: "" }), "/h")
-  eq(round, { day_theme: "A", night_theme: "B", day_wallpaper: "/x.png", night_wallpaper: "" }, "config round-trip")
+  const round = parseConfig(buildConfig({ day_theme: "A", night_theme: "B", day_wallpaper: "/x.png", night_wallpaper: "", location: "Beijing" }), "/h")
+  eq(round, { day_theme: "A", night_theme: "B", day_wallpaper: "/x.png", night_wallpaper: "", location: "Beijing" }, "config round-trip (incl. location)")
 }
 
 // ---- time helpers -----------------------------------------------------------
@@ -82,6 +82,11 @@ eq(hour12("06:30"), "06:30", "hour12 passes 24h through")
   eq(early.period, "night", "03:00 is night")
   eq(early.next_epoch, epochToday("06:00"), "03:00 switches at today's sunrise")
 }
+
+// ---- location query (mirrors the weather widget) ----------------------------
+eq(wttrLocationQuery("Beijing", 39.9042, 116.4074), "39.9042,116.4074", "wttrLocationQuery prefers coordinates")
+eq(wttrLocationQuery("São Paulo", "", ""), encodeURIComponent("São Paulo"), "wttrLocationQuery encodes name")
+eq(wttrLocationQuery("", null, null), "", "wttrLocationQuery empty = IP auto")
 
 // ---- list parsers -------------------------------------------------------------
 eq(parseThemeList("b-theme\na-theme\na-theme\n"), [{ slug: "a-theme", name: "A Theme" }, { slug: "b-theme", name: "B Theme" }], "parseThemeList sorts + dedupes")
