@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.Commons
 import "Model.js" as Model
 
 // Background Lock scheduling engine (self-contained; no external scripts).
@@ -31,6 +32,9 @@ Item {
   readonly property string weatherSettingsPath: home + "/.local/state/omarchy/settings/weather.json"
 
   property var config: Model.parseConfig("", home)
+  property bool seeded: false       // first run: config file missing -> seed it once
+
+  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
   property var sunTimes: null        // { sunrise, sunset, tomorrowSunrise } in 24h "HH:MM"
   property var schedule: ({})
   property string locationQuery: ""  // wttr.in path segment ("" = IP auto-detect)
@@ -61,8 +65,44 @@ Item {
   }
 
   function onConfig(text) {
+    // First run (no config yet): seed one from the *current* theme so the
+    // plugin starts inert-but-consistent instead of firing theme/wallpaper
+    // changes at defaults the user may not even have installed, and welcome
+    // the user once with a hint to open the panel.
+    if (String(text || "").trim() === "") {
+      if (!root.seeded) {
+        root.seeded = true
+        seedConfig()
+      }
+      return
+    }
     root.config = Model.parseConfig(text, root.home)
     tick(true)  // config changed: re-apply the current period
+  }
+
+  function seedConfig() {
+    var slug = String(themeNameFile.text() || "").trim()
+    var name = slug ? Model.slugToName(slug) : ""
+    seedWriter.content = Model.buildConfig({
+      day_theme: name,
+      night_theme: name,
+      day_wallpaper: "",
+      night_wallpaper: ""
+    })
+    if (!seedWriter.running) seedWriter.running = true
+    // The config FileView watch picks the seed up and applies normally.
+    if (!notifyProc.running) notifyProc.running = true
+  }
+
+  Process {
+    id: seedWriter
+    property string content: ""
+    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && t=$(mktemp \"$d/.cfg.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", seedWriter.content, root.configPath]
+  }
+
+  Process {
+    id: notifyProc
+    command: ["omarchy-notification-send", "--app-name", "Background Lock", strings.t("notify.title"), strings.t("notify.body")]
   }
 
   // ---- optional location (shared with the weather widget) ------------------
@@ -270,7 +310,8 @@ Item {
     // retry shortly instead of returning — returning here would leave
     // applyingOwn stuck true and permanently disable the background lock.
     if (bgSetProc.running) { bgRetryTimer.restart(); return }
-    bgSetProc.command = ["omarchy", "theme", "bg", "set", root.pendingWallpaper]
+    // Skip files that no longer exist (e.g. a picked wallpaper was deleted).
+    bgSetProc.command = ["sh", "-c", "test -f \"$1\" || exit 0; exec omarchy theme bg set \"$1\"", "bg", root.pendingWallpaper]
     bgSetProc.running = true
   }
 
@@ -311,7 +352,7 @@ Item {
       if (wallpaper === "") return
       // Re-arm instead of dropping the lock when a bg-set is still running.
       if (bgSetProc.running) { lockDebounce.restart(); return }
-      bgSetProc.command = ["omarchy", "theme", "bg", "set", wallpaper]
+      bgSetProc.command = ["sh", "-c", "test -f \"$1\" || exit 0; exec omarchy theme bg set \"$1\"", "bg", wallpaper]
       bgSetProc.running = true
     }
   }

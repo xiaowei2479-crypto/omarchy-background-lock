@@ -45,10 +45,10 @@ function nameToSlug(name) {
 
 function defaultConfig(home) {
   return {
-    day_theme: "Rose Pine",
-    night_theme: "Tokyo Night",
-    day_wallpaper: home + "/.config/omarchy/backgrounds/day.png",
-    night_wallpaper: home + "/.config/omarchy/backgrounds/night.png"
+    day_theme: "",
+    night_theme: "",
+    day_wallpaper: "",
+    night_wallpaper: ""
   }
 }
 

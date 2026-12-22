@@ -23,6 +23,10 @@ Panel {
   property var scheduleSource: null
 
   readonly property var schedule: scheduleSource ? scheduleSource.schedule : ({})
+
+  // Fresh install / seeded state: same theme for both periods, no wallpapers
+  // — show the onboarding hint until the user picks distinct settings.
+  readonly property bool isFreshSetup: config.day_theme === config.night_theme && !config.day_wallpaper && !config.night_wallpaper
   property string dayWallpaperPath: ""
   property string nightWallpaperPath: ""
   readonly property string home: Quickshell.env("HOME") || ""
@@ -234,6 +238,17 @@ Panel {
             meta: (root.schedule.period === "night" ? strings.t("hero.night") : strings.t("hero.day")) + " · " + plain(root.schedule.current_theme || "")
             detail: root.nextSwitchText()
             foreground: root.bar ? root.bar.foreground : Color.foreground
+          }
+
+          Text {
+            visible: root.isFreshSetup
+            width: parent.width
+            wrapMode: Text.WordWrap
+            textFormat: Text.PlainText
+            text: strings.t("onboarding.hint")
+            font.family: Style.font.family
+            font.pixelSize: Style.font.caption
+            color: root.bar ? Qt.darker(root.bar.foreground, 1.4) : Color.muted
           }
 
           PanelSeparator { foreground: root.bar ? root.bar.foreground : Color.foreground }

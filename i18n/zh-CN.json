@@ -18,5 +18,8 @@
   "schedule.sunset": "日落",
   "schedule.tomorrowSunrise": "明日日出",
   "schedule.updated": "更新于 %1",
-  "widget.tooltip": "当前: %1"
+  "widget.tooltip": "当前: %1",
+  "onboarding.hint": "首次使用：为白天和夜晚各选一个主题（壁纸可选），之后就会按日出日落自动切换。",
+  "notify.title": "Background Lock 已安装",
+  "notify.body": "点击任务栏图标，设置白天和夜晚的主题。"
 }

@@ -18,5 +18,8 @@
   "schedule.sunset": "Sunset",
   "schedule.tomorrowSunrise": "Tomorrow's sunrise",
   "schedule.updated": "Updated %1",
-  "widget.tooltip": "Current: %1"
+  "widget.tooltip": "Current: %1",
+  "onboarding.hint": "First run: pick a theme for day and for night (wallpapers optional). From then on the schedule follows sunrise and sunset.",
+  "notify.title": "Background Lock installed",
+  "notify.body": "Click the bar icon to pick your day and night themes."
 }
