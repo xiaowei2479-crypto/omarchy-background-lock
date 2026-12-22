@@ -1,0 +1,22 @@
+{
+  "hero.day": "☀ Jour",
+  "hero.night": "🌙 Nuit",
+  "hero.nextSwitch": "Prochain changement %1",
+  "section.day": "Jour",
+  "section.night": "Nuit",
+  "section.manual": "Changement manuel",
+  "section.schedule": "Programme",
+  "day.theme": "Thème de jour",
+  "day.wallpaper": "Fond d’écran de jour",
+  "night.theme": "Thème de nuit",
+  "night.wallpaper": "Fond d’écran de nuit",
+  "wallpaper.themeDefault": "(Thème par défaut)",
+  "button.day": "☀ Jour",
+  "button.night": "🌙 Nuit",
+  "manual.note": "Après un changement manuel, le programme reprend au prochain lever/coucher du soleil",
+  "schedule.sunrise": "Lever du soleil",
+  "schedule.sunset": "Coucher du soleil",
+  "schedule.tomorrowSunrise": "Lever du soleil de demain",
+  "schedule.updated": "Mis à jour %1",
+  "widget.tooltip": "Actuel : %1"
+}

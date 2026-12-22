@@ -1,0 +1,22 @@
+{
+  "hero.day": "☀ Día",
+  "hero.night": "🌙 Noche",
+  "hero.nextSwitch": "Próximo cambio %1",
+  "section.day": "Día",
+  "section.night": "Noche",
+  "section.manual": "Cambio manual",
+  "section.schedule": "Programa",
+  "day.theme": "Tema de día",
+  "day.wallpaper": "Fondo de pantalla de día",
+  "night.theme": "Tema de noche",
+  "night.wallpaper": "Fondo de pantalla de noche",
+  "wallpaper.themeDefault": "(Tema predeterminado)",
+  "button.day": "☀ Día",
+  "button.night": "🌙 Noche",
+  "manual.note": "Después de un cambio manual, el programa se reanuda en el próximo amanecer/atardecer",
+  "schedule.sunrise": "Amanecer",
+  "schedule.sunset": "Atardecer",
+  "schedule.tomorrowSunrise": "Amanecer de mañana",
+  "schedule.updated": "Actualizado %1",
+  "widget.tooltip": "Actual: %1"
+}

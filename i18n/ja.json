@@ -1,0 +1,22 @@
+{
+  "hero.day": "☀ 昼",
+  "hero.night": "🌙 夜",
+  "hero.nextSwitch": "次の切り替え %1",
+  "section.day": "昼",
+  "section.night": "夜",
+  "section.manual": "手動切替",
+  "section.schedule": "スケジュール",
+  "day.theme": "昼のテーマ",
+  "day.wallpaper": "昼の壁紙",
+  "night.theme": "夜のテーマ",
+  "night.wallpaper": "夜の壁紙",
+  "wallpaper.themeDefault": "（テーマのデフォルト）",
+  "button.day": "☀ 昼",
+  "button.night": "🌙 夜",
+  "manual.note": "手動で切り替えた後も、次の日の出/日の入りでスケジュールに戻ります",
+  "schedule.sunrise": "日の出",
+  "schedule.sunset": "日の入り",
+  "schedule.tomorrowSunrise": "明日の日の出",
+  "schedule.updated": "更新 %1",
+  "widget.tooltip": "現在: %1"
+}
