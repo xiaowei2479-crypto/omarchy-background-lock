@@ -27,5 +27,6 @@
   "location.auto": "Auto",
   "location.source.custom": "Plugin override",
   "location.source.weather": "Weather widget",
-  "location.source.ip": "IP auto"
+  "location.source.ip": "IP auto",
+  "preview.none": "No preview"
 }

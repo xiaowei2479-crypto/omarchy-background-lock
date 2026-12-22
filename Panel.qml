@@ -308,6 +308,7 @@ Panel {
           WallpaperPreview {
             source: root.config.day_wallpaper || root.dayWallpaperPath
             label: strings.t("day.wallpaper")
+            placeholder: strings.t("preview.none")
             fg: root.bar ? root.bar.foreground : Color.foreground
             width: parent.width
           }
@@ -345,6 +346,7 @@ Panel {
           WallpaperPreview {
             source: root.config.night_wallpaper || root.nightWallpaperPath
             label: strings.t("night.wallpaper")
+            placeholder: strings.t("preview.none")
             fg: root.bar ? root.bar.foreground : Color.foreground
             width: parent.width
           }

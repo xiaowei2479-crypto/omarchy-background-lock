@@ -27,5 +27,6 @@
   "location.auto": "自动",
   "location.source.custom": "插件自定义",
   "location.source.weather": "天气插件",
-  "location.source.ip": "IP 自动"
+  "location.source.ip": "IP 自动",
+  "preview.none": "无预览"
 }
