@@ -340,12 +340,13 @@ Item {
 
   // Writes `content` to the state file, passing it via argv (not stdin — a
   // stdin pipe would need closing and can leave the process stuck running).
-  // Write-then-rename: atomic (no partial state on failure) and rename
-  // replaces a symlink at the destination instead of writing through it.
+  // mktemp + rename: the temp file is created exclusively (no symlink
+  // redirection), rename is atomic and replaces a symlink at the
+  // destination instead of writing through it.
   Process {
     id: stateWriter
     property string content: ""
-    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && t=\"$d/.state.$$.tmp\" && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", stateWriter.content, root.statePath]
+    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && t=$(mktemp \"$d/.state.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", stateWriter.content, root.statePath]
     onExited: function(code) {
       if (stateWriter.content !== root.pendingStateJson) root.stateWriteTimer.restart()
     }
