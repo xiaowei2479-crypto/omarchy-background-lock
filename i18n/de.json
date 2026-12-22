@@ -18,5 +18,14 @@
   "schedule.sunset": "Sonnenuntergang",
   "schedule.tomorrowSunrise": "Sonnenaufgang morgen",
   "schedule.updated": "Aktualisiert %1",
-  "widget.tooltip": "Aktuell: %1"
+  "widget.tooltip": "Aktuell: %1",
+  "onboarding.hint": "Ersteinrichtung: Wähle je ein Theme für Tag und Nacht (Hintergrundbilder optional). Danach folgt der Zeitplan Sonnenaufgang und Sonnenuntergang.",
+  "notify.title": "Background Lock installiert",
+  "notify.body": "Klicke auf das Leistensymbol, um Tag- und Nacht-Theme auszuwählen.",
+  "location.label": "Standort",
+  "location.placeholder": "Stadtname, Eingabe zum Speichern (leer = automatisch)",
+  "location.auto": "Auto",
+  "location.source.custom": "Plugin-Override",
+  "location.source.weather": "Wetter-Widget",
+  "location.source.ip": "IP automatisch"
 }

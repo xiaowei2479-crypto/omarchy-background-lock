@@ -18,5 +18,14 @@
   "schedule.sunset": "Atardecer",
   "schedule.tomorrowSunrise": "Amanecer de mañana",
   "schedule.updated": "Actualizado %1",
-  "widget.tooltip": "Actual: %1"
+  "widget.tooltip": "Actual: %1",
+  "onboarding.hint": "Primer uso: elige un tema para el día y otro para la noche (fondos opcionales). A partir de entonces, el programa sigue el amanecer y el atardecer.",
+  "notify.title": "Background Lock instalado",
+  "notify.body": "Haz clic en el icono de la barra para elegir tus temas de día y noche.",
+  "location.label": "Ubicación",
+  "location.placeholder": "Nombre de la ciudad, Enter para guardar (vacío = automático)",
+  "location.auto": "Automático",
+  "location.source.custom": "Anulación del plugin",
+  "location.source.weather": "Widget del tiempo",
+  "location.source.ip": "IP automática"
 }

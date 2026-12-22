@@ -18,5 +18,14 @@
   "schedule.sunset": "Coucher du soleil",
   "schedule.tomorrowSunrise": "Lever du soleil de demain",
   "schedule.updated": "Mis à jour %1",
-  "widget.tooltip": "Actuel : %1"
+  "widget.tooltip": "Actuel : %1",
+  "onboarding.hint": "Première utilisation : choisissez un thème pour le jour et un pour la nuit (fonds d’écran facultatifs). Ensuite, le programme suit le lever et le coucher du soleil.",
+  "notify.title": "Background Lock installé",
+  "notify.body": "Cliquez sur l’icône de la barre pour choisir vos thèmes de jour et de nuit.",
+  "location.label": "Lieu",
+  "location.placeholder": "Nom de la ville, Entrée pour enregistrer (vide = auto)",
+  "location.auto": "Auto",
+  "location.source.custom": "Forcé par le plugin",
+  "location.source.weather": "Widget météo",
+  "location.source.ip": "IP auto"
 }

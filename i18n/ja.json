@@ -18,5 +18,14 @@
   "schedule.sunset": "日の入り",
   "schedule.tomorrowSunrise": "明日の日の出",
   "schedule.updated": "更新 %1",
-  "widget.tooltip": "現在: %1"
+  "widget.tooltip": "現在: %1",
+  "onboarding.hint": "初回起動: 昼と夜のテーマをそれぞれ選んでください（壁紙は任意）。以降は日の出・日の入りに合わせて切り替わります。",
+  "notify.title": "Background Lock をインストールしました",
+  "notify.body": "バーアイコンをクリックして、昼と夜のテーマを選んでください。",
+  "location.label": "位置",
+  "location.placeholder": "都市名を入力し Enter で保存（空欄=自動）",
+  "location.auto": "自動",
+  "location.source.custom": "プラグインの上書き",
+  "location.source.weather": "天気ウィジェット",
+  "location.source.ip": "IP 自動"
 }
