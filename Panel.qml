@@ -423,7 +423,7 @@ Panel {
   Process {
     id: configWriter
     property string content: ""
-    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && t=$(mktemp \"$d/.cfg.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", configWriter.content, root.configPath]
+    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && b=$(realpath -- \"$HOME/.local/state/omarchy\") && r=$(realpath -- \"$d\") && case \"$r\" in \"$b\"|\"$b\"/*) ;; *) exit 1;; esac && t=$(mktemp \"$d/.cfg.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", configWriter.content, root.configPath]
     onExited: function(code) { configFile.reload() }
   }
 
@@ -432,6 +432,6 @@ Panel {
   Process {
     id: manualReqWriter
     property string content: ""
-    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && t=$(mktemp \"$d/.req.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", manualReqWriter.content, root.manualRequestPath]
+    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && b=$(realpath -- \"$HOME/.local/state/omarchy\") && r=$(realpath -- \"$d\") && case \"$r\" in \"$b\"|\"$b\"/*) ;; *) exit 1;; esac && t=$(mktemp \"$d/.req.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", manualReqWriter.content, root.manualRequestPath]
   }
 }

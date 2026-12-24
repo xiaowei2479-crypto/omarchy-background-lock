@@ -342,11 +342,13 @@ Item {
   // stdin pipe would need closing and can leave the process stuck running).
   // mktemp + rename: the temp file is created exclusively (no symlink
   // redirection), rename is atomic and replaces a symlink at the
-  // destination instead of writing through it.
+  // destination instead of writing through it, and the realpath prefix
+  // check refuses a destination directory that resolves outside the
+  // Omarchy state tree (e.g. a symlinked settings directory).
   Process {
     id: stateWriter
     property string content: ""
-    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && t=$(mktemp \"$d/.state.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", stateWriter.content, root.statePath]
+    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && b=$(realpath -- \"$HOME/.local/state/omarchy\") && r=$(realpath -- \"$d\") && case \"$r\" in \"$b\"|\"$b\"/*) ;; *) exit 1;; esac && t=$(mktemp \"$d/.state.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", stateWriter.content, root.statePath]
     onExited: function(code) {
       if (stateWriter.content !== root.pendingStateJson) root.stateWriteTimer.restart()
     }
