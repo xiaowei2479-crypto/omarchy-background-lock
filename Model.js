@@ -166,13 +166,24 @@ function wallpaperLabel(path) {
 // wttr.in parsing
 // ---------------------------------------------------------------------------
 
-// Parse wttr.in ?format=j1 -> { sunrise, sunset, tomorrowSunrise, tz },
-// where the sun times are 24h "HH:MM" wall time at the location and tz is
-// the location's UTC offset in seconds (or null when unknown, falling back
-// to the system timezone). Returns null when the payload does not carry two
-// days of astronomy.
+// Parse the wttr.in fetch output. The Service fetches two things in one
+// shot, joined by a marker line:
+//   <j1 json>\n---TZ---\n<utc offset like +1300>
+// The offset comes from `TZ=$(curl ...?format=%Z) date +%z` (wttr.in j1
+// carries no usable timezone data; %Z gives the IANA name and the local
+// date(1) resolves its current offset).
+// Returns { sunrise, sunset, tomorrowSunrise, tz } with the sun times in
+// 24h "HH:MM" wall time at the location and tz in seconds (null when the
+// offset part is missing/unparseable, falling back to system timezone).
 function parseWttr(text) {
-  var data = parseState(text)
+  var tz = null
+  var body = String(text || "")
+  var marker = body.indexOf("\n---TZ---\n")
+  if (marker >= 0) {
+    tz = parseTzOffset(body.slice(marker + 10))
+    body = body.slice(0, marker)
+  }
+  var data = parseState(body)
   var weather = data.weather
   if (!weather || !weather.length) return null
   function astro(i) {
@@ -187,24 +198,16 @@ function parseWttr(text) {
     sunrise: hour12(today.sunrise),
     sunset: hour12(today.sunset),
     tomorrowSunrise: hour12(tomorrow && tomorrow.sunrise ? tomorrow.sunrise : today.sunrise),
-    tz: parseUtcOffsetSec(data)
+    tz: tz
   }
 }
 
-// wttr.in j1 carries the location's UTC offset as "+8.0" hours under
-// nearest_area[0].timezone[0].utcoffset. Returns seconds, or null.
-function parseUtcOffsetSec(data) {
-  try {
-    var areas = data.nearest_area
-    if (!areas || !areas.length) return null
-    var zones = areas[0].timezone
-    if (!zones || !zones.length) return null
-    var hours = parseFloat(zones[0].utcoffset)
-    if (isNaN(hours)) return null
-    return Math.round(hours * 3600)
-  } catch (e) {
-    return null
-  }
+// "+1300" / "-0500" / "+0530" (date +%z) -> seconds, or null.
+function parseTzOffset(text) {
+  var m = /^\s*([+-])(\d{2})(\d{2})\s*$/.exec(String(text || ""))
+  if (!m) return null
+  var sec = parseInt(m[2], 10) * 3600 + parseInt(m[3], 10) * 60
+  return m[1] === "-" ? -sec : sec
 }
 
 // ---------------------------------------------------------------------------

@@ -163,7 +163,12 @@ Item {
     // --max-filesize caps the buffered response (marketplace review: the shell
     // buffers the whole reply before parsing, so an oversized response would
     // consume desktop shell memory; wttr.in j1 is ~100 KB, cap at 1 MB).
-    sunProc.command = ["curl", "-fsS", "--max-time", "8", "--max-filesize", "1048576", "https://wttr.in/" + root.locationQuery + "?format=j1"]
+    // The second lookup resolves the location's UTC offset: wttr.in's %Z
+    // gives the IANA zone name and date(1) converts it (j1 carries no usable
+    // timezone field; without this, cross-timezone locations schedule
+    // against the system timezone). The %Z value must contain a slash
+    // (Area/City) so a garbage response cannot poison TZ.
+    sunProc.command = ["sh", "-c", "curl -fsS --max-time 8 --max-filesize 1048576 \"https://wttr.in/$1?format=j1\"; echo; echo ---TZ---; z=$(curl -fsS --max-time 8 \"https://wttr.in/$1?format=%25Z\") && case \"$z\" in */*) TZ=\"$z\" date +%z ;; esac", "w", root.locationQuery]
     sunProc.running = true
   }
 

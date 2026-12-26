@@ -68,6 +68,10 @@ eq(hour12("06:30"), "06:30", "hour12 passes 24h through")
   eq(parseWttr(payload), { sunrise: "06:12", sunset: "18:03", tomorrowSunrise: "06:13", tz: null }, "parseWttr two days")
   eq(parseWttr("{}"), null, "parseWttr empty")
   eq(parseWttr("not json"), null, "parseWttr garbage")
+  eq(parseWttr(payload + "\n---TZ---\n+1300\n").tz, 13 * 3600, "parseWttr reads marker offset")
+  eq(parseWttr(payload + "\n---TZ---\n-0500\n").tz, -18000, "parseWttr negative offset")
+  eq(parseWttr(payload + "\n---TZ---\n+0530\n").tz, 19800, "parseWttr fractional offset")
+  eq(parseWttr(payload + "\n---TZ---\n\n").tz, null, "parseWttr empty offset falls back")
 }
 
 // ---- schedule ---------------------------------------------------------------
@@ -98,16 +102,6 @@ eq(hour12("06:30"), "06:30", "hour12 passes 24h through")
   const cfg = { day_theme: "Day", night_theme: "Night", day_wallpaper: "", night_wallpaper: "" }
   eq(computeSchedule(sun, cfg, epochToday("12:00", tzSec)).period, "day", "location-local noon is day")
   eq(computeSchedule(sun, cfg, epochToday("23:00", tzSec)).period, "night", "location-local 23:00 is night")
-  const withTz = JSON.stringify({
-    nearest_area: [{ timezone: [{ utcoffset: "+13.0" }] }],
-    weather: [{ astronomy: [{ sunrise: "06:00 AM", sunset: "08:00 PM" }] }]
-  })
-  eq(parseWttr(withTz).tz, 13 * 3600, "parseWttr reads utcoffset")
-  const neg = JSON.stringify({
-    nearest_area: [{ timezone: [{ utcoffset: "-5.5" }] }],
-    weather: [{ astronomy: [{ sunrise: "06:00 AM", sunset: "08:00 PM" }] }]
-  })
-  eq(parseWttr(neg).tz, -19800, "parseWttr handles negative/fractional offset")
 }
 
 // ---- location query (mirrors the weather widget) ----------------------------
