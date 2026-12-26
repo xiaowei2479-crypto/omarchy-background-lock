@@ -128,7 +128,7 @@ Item {
   Process {
     id: seedWriter
     property string content: ""
-    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && b=$(realpath -- \"$HOME/.local/state/omarchy\") && r=$(realpath -- \"$d\") && case \"$r\" in \"$b\"|\"$b\"/*) ;; *) exit 1;; esac && t=$(mktemp \"$d/.cfg.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", seedWriter.content, root.configPath]
+    command: ["sh", "-c", "h=$(realpath -- \"$HOME\") && b=$(realpath -m -- \"$HOME/.local/state/omarchy\") && d=$(dirname \"$2\") && r=$(realpath -m -- \"$d\") && case \"$b\" in \"$h/.local/state/omarchy\"|\"$h/.local/state/omarchy\"/*) ;; *) exit 1;; esac && case \"$r\" in \"$b\"|\"$b\"/*) ;; *) exit 1;; esac && mkdir -p \"$d\" && t=$(mktemp \"$d/.cfg.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", seedWriter.content, root.configPath]
   }
 
   Process {
@@ -411,7 +411,7 @@ Item {
   Process {
     id: stateWriter
     property string content: ""
-    command: ["sh", "-c", "d=$(dirname \"$2\") && mkdir -p \"$d\" && b=$(realpath -- \"$HOME/.local/state/omarchy\") && r=$(realpath -- \"$d\") && case \"$r\" in \"$b\"|\"$b\"/*) ;; *) exit 1;; esac && t=$(mktemp \"$d/.state.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", stateWriter.content, root.statePath]
+    command: ["sh", "-c", "h=$(realpath -- \"$HOME\") && b=$(realpath -m -- \"$HOME/.local/state/omarchy\") && d=$(dirname \"$2\") && r=$(realpath -m -- \"$d\") && case \"$b\" in \"$h/.local/state/omarchy\"|\"$h/.local/state/omarchy\"/*) ;; *) exit 1;; esac && case \"$r\" in \"$b\"|\"$b\"/*) ;; *) exit 1;; esac && mkdir -p \"$d\" && t=$(mktemp \"$d/.state.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$2\"", "w", stateWriter.content, root.statePath]
     onExited: function(code) {
       if (stateWriter.content !== root.pendingStateJson) root.stateWriteTimer.restart()
     }
