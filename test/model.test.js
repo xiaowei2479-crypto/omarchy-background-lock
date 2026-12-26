@@ -22,6 +22,9 @@ eq(nameToSlug("Rose Pine"), "rose-pine", "nameToSlug basic")
 eq(nameToSlug("a`touch /tmp/pwned`"), "atouch-tmppwned", "nameToSlug strips backticks")
 eq(nameToSlug("x;rm -rf ~ $(id)"), "xrm--rf--id", "nameToSlug strips shell metachars")
 eq(nameToSlug(""), "", "nameToSlug empty")
+eq(nameToSlug(".."), "", "nameToSlug rejects dot traversal")
+eq(nameToSlug("."), "", "nameToSlug rejects single dot")
+eq(nameToSlug(".hidden"), "hidden", "nameToSlug strips leading dots")
 eq(slugToName("tokyo-night"), "Tokyo Night", "slugToName basic")
 
 // ---- config ----------------------------------------------------------------

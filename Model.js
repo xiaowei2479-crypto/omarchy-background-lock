@@ -32,11 +32,14 @@ function slugToName(slug) {
 // "Rose Pine" -> "rose-pine"
 // Whitelist [a-z0-9._-]: the slug is interpolated into `sh -c find ...`
 // commands (Panel.wallpaperFindCmd), so shell metacharacters from a
-// hand-edited config (backticks, $(), ;) must not survive.
+// hand-edited config (backticks, $(), ;) must not survive. Leading dots
+// are also stripped: "." / ".." would traverse out of the backgrounds
+// directory the find is scoped to.
 function nameToSlug(name) {
   return String(name || "").trim().toLowerCase()
     .replace(/\s+/g, "-")
     .replace(/[^a-z0-9._-]/g, "")
+    .replace(/^\.+/, "")
 }
 
 // ---------------------------------------------------------------------------
