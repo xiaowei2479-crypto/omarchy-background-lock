@@ -75,6 +75,18 @@ Settings live in `~/.local/state/omarchy/settings/background-lock.json`:
 Edit it directly or through the panel — the service watches the file and
 re-applies on change.
 
+## Location
+
+Sun times come from wttr.in. The location resolves in this order:
+
+1. An optional `"location"` override in the plugin config (advanced).
+2. The **shared weather-widget location** — the panel's location field edits
+   it through `omarchy-weather-location`, so the plugin and the weather
+   widget always agree (coordinates are preferred over the name).
+3. IP auto-detect, when neither is set.
+
+The panel's schedule section shows the effective location and its source.
+
 ## How it works
 
 - A singleton **service** reads the config, queries wttr.in for sunrise/sunset,

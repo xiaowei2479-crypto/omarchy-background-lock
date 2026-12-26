@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.Commons
 import "Model.js" as Model
 
 // Background Lock scheduling engine (self-contained; no external scripts).
@@ -31,9 +32,15 @@ Item {
   readonly property string weatherSettingsPath: home + "/.local/state/omarchy/settings/weather.json"
 
   property var config: Model.parseConfig("", home)
+  property bool seeded: false       // first run: config file missing -> seed it once
+
+  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
   property var sunTimes: null        // { sunrise, sunset, tomorrowSunrise } in 24h "HH:MM"
   property var schedule: ({})
   property string locationQuery: ""  // wttr.in path segment ("" = IP auto-detect)
+  property string locationLabel: ""  // human-readable location, for the panel
+  property string locationSource: "" // "custom" | "weather" | "ip"
+  property var weatherLoc: ({})      // parsed weather.json { name, latitude, longitude }
   property bool sunFetched: false    // first fetch waits for the weather location
   property string lastAppliedPeriod: ""
   property bool applyingOwn: false
@@ -61,8 +68,72 @@ Item {
   }
 
   function onConfig(text) {
+    // First run (no config yet): seed one from the *current* theme so the
+    // plugin starts inert-but-consistent instead of firing theme/wallpaper
+    // changes at defaults the user may not even have installed, and welcome
+    // the user once with a hint to open the panel.
+    if (String(text || "").trim() === "") {
+      if (!root.seeded) {
+        root.seeded = true
+        seedConfig()
+      }
+      return
+    }
     root.config = Model.parseConfig(text, root.home)
+    recomputeLocation()  // a config location override takes precedence
     tick(true)  // config changed: re-apply the current period
+  }
+
+  // Resolve the effective location: the config's own override wins, then the
+  // shared weather-widget location (coordinates preferred), then IP
+  // auto-detect. Refetch sun times whenever the effective query changes.
+  function recomputeLocation() {
+    var custom = String(root.config.location || "").trim()
+    var query, label, source
+    if (custom) {
+      query = Model.wttrLocationQuery(custom)
+      label = custom
+      source = "custom"
+    } else {
+      var w = root.weatherLoc
+      query = Model.wttrLocationQuery(w.name, w.latitude, w.longitude)
+      label = String(w.name || "").trim()
+      source = query === "" ? "ip" : "weather"
+      if (source === "ip") label = ""
+    }
+    var changed = query !== root.locationQuery
+    root.locationQuery = query
+    root.locationLabel = label
+    root.locationSource = source
+    if (changed || !root.sunFetched) {
+      root.sunFetched = true
+      fetchSun()
+    }
+  }
+
+  function seedConfig() {
+    var slug = String(themeNameFile.text() || "").trim()
+    var name = slug ? Model.slugToName(slug) : ""
+    seedWriter.content = Model.buildConfig({
+      day_theme: name,
+      night_theme: name,
+      day_wallpaper: "",
+      night_wallpaper: ""
+    })
+    if (!seedWriter.running) seedWriter.running = true
+    // The config FileView watch picks the seed up and applies normally.
+    if (!notifyProc.running) notifyProc.running = true
+  }
+
+  Process {
+    id: seedWriter
+    property string content: ""
+    command: ["sh", "-c", "h=$(realpath -- \"$HOME\") && b=$(realpath -m -- \"$HOME/.local/state/omarchy\") && f=${2##*/} && d=$(dirname \"$2\") && r=$(realpath -m -- \"$d\") && case \"$b\" in \"$h/.local/state/omarchy\"|\"$h/.local/state/omarchy\"/*) ;; *) exit 1;; esac && case \"$r\" in \"$b\"|\"$b\"/*) ;; *) exit 1;; esac && mkdir -p \"$r\" && [ \"$(realpath -- \"$r\")\" = \"$r\" ] && t=$(mktemp \"$r/.cfg.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$r/$f\"", "w", seedWriter.content, root.configPath]
+  }
+
+  Process {
+    id: notifyProc
+    command: ["omarchy-notification-send", "--app-name", "Background Lock", strings.t("notify.title"), strings.t("notify.body")]
   }
 
   // ---- optional location (shared with the weather widget) ------------------
@@ -77,17 +148,8 @@ Item {
   }
 
   function onWeather(text) {
-    var w = Model.parseState(text)
-    var name = String(w.name || "").trim()
-    var query = name ? encodeURIComponent(name) : ""
-    var changed = query !== root.locationQuery
-    root.locationQuery = query
-    // Fetch on first location resolution (so the first query already uses the
-    // configured place instead of IP auto-detect) and whenever it changes.
-    if (changed || !root.sunFetched) {
-      root.sunFetched = true
-      fetchSun()
-    }
+    root.weatherLoc = Model.parseState(text)
+    recomputeLocation()
   }
 
   // ---- sun times (wttr.in) -------------------------------------------------
@@ -201,6 +263,8 @@ Item {
       root.overrideUntil = 0
     }
     var s = Model.computeSchedule(root.sunTimes, root.config, now)
+    s.location_label = root.locationLabel
+    s.location_source = root.locationSource
     // Apply the override on top of the time-based period.
     if (root.overridePeriod !== "" && root.overridePeriod !== s.period) {
       s.period = root.overridePeriod
@@ -270,7 +334,8 @@ Item {
     // retry shortly instead of returning — returning here would leave
     // applyingOwn stuck true and permanently disable the background lock.
     if (bgSetProc.running) { bgRetryTimer.restart(); return }
-    bgSetProc.command = ["omarchy", "theme", "bg", "set", root.pendingWallpaper]
+    // Skip files that no longer exist (e.g. a picked wallpaper was deleted).
+    bgSetProc.command = ["sh", "-c", "test -f \"$1\" || exit 0; exec omarchy theme bg set \"$1\"", "bg", root.pendingWallpaper]
     bgSetProc.running = true
   }
 
@@ -311,7 +376,7 @@ Item {
       if (wallpaper === "") return
       // Re-arm instead of dropping the lock when a bg-set is still running.
       if (bgSetProc.running) { lockDebounce.restart(); return }
-      bgSetProc.command = ["omarchy", "theme", "bg", "set", wallpaper]
+      bgSetProc.command = ["sh", "-c", "test -f \"$1\" || exit 0; exec omarchy theme bg set \"$1\"", "bg", wallpaper]
       bgSetProc.running = true
     }
   }

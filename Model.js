@@ -48,10 +48,11 @@ function nameToSlug(name) {
 
 function defaultConfig(home) {
   return {
-    day_theme: "Rose Pine",
-    night_theme: "Tokyo Night",
-    day_wallpaper: home + "/.config/omarchy/backgrounds/day.png",
-    night_wallpaper: home + "/.config/omarchy/backgrounds/night.png"
+    day_theme: "",
+    night_theme: "",
+    day_wallpaper: "",
+    night_wallpaper: "",
+    location: ""
   }
 }
 
@@ -63,7 +64,10 @@ function parseConfig(text, home) {
     day_theme: String(c.day_theme || "").trim() || d.day_theme,
     night_theme: String(c.night_theme || "").trim() || d.night_theme,
     day_wallpaper: String(c.day_wallpaper || "").trim() || d.day_wallpaper,
-    night_wallpaper: String(c.night_wallpaper || "").trim() || d.night_wallpaper
+    night_wallpaper: String(c.night_wallpaper || "").trim() || d.night_wallpaper,
+    // Optional location override for sun times; empty follows the shared
+    // weather-widget location, then IP auto-detect.
+    location: String(c.location || "").trim()
   }
 }
 
@@ -73,8 +77,19 @@ function buildConfig(config) {
     day_theme: String(config.day_theme || ""),
     night_theme: String(config.night_theme || ""),
     day_wallpaper: String(config.day_wallpaper || ""),
-    night_wallpaper: String(config.night_wallpaper || "")
+    night_wallpaper: String(config.night_wallpaper || ""),
+    location: String(config.location || "")
   }, null, 2) + "\n"
+}
+
+// Build the wttr.in query segment, preferring coordinates over a name
+// (mirrors the weather widget's Model.wttrLocationQuery).
+function wttrLocationQuery(location, latitude, longitude) {
+  var lat = parseFloat(String(latitude))
+  var lon = parseFloat(String(longitude))
+  if (!isNaN(lat) && !isNaN(lon)) return lat + "," + lon
+  var name = String(location || "").replace(/^\s+|\s+$/g, "")
+  return name === "" ? "" : encodeURIComponent(name)
 }
 
 // ---------------------------------------------------------------------------

@@ -18,5 +18,15 @@
   "schedule.sunset": "日落",
   "schedule.tomorrowSunrise": "明日日出",
   "schedule.updated": "更新于 %1",
-  "widget.tooltip": "当前: %1"
+  "widget.tooltip": "当前: %1",
+  "onboarding.hint": "首次使用：为白天和夜晚各选一个主题（壁纸可选），之后就会按日出日落自动切换。",
+  "notify.title": "Background Lock 已安装",
+  "notify.body": "点击任务栏图标，设置白天和夜晚的主题。",
+  "location.label": "位置",
+  "location.placeholder": "输入城市名，回车保存（留空自动）",
+  "location.auto": "自动",
+  "location.source.custom": "插件自定义",
+  "location.source.weather": "天气插件",
+  "location.source.ip": "IP 自动",
+  "preview.none": "无预览"
 }
