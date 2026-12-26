@@ -65,7 +65,7 @@ eq(hour12("06:30"), "06:30", "hour12 passes 24h through")
     { astronomy: [{ sunrise: "06:12 AM", sunset: "06:03 PM" }] },
     { astronomy: [{ sunrise: "06:13 AM", sunset: "06:02 PM" }] }
   ]})
-  eq(parseWttr(payload), { sunrise: "06:12", sunset: "18:03", tomorrowSunrise: "06:13" }, "parseWttr two days")
+  eq(parseWttr(payload), { sunrise: "06:12", sunset: "18:03", tomorrowSunrise: "06:13", tz: null }, "parseWttr two days")
   eq(parseWttr("{}"), null, "parseWttr empty")
   eq(parseWttr("not json"), null, "parseWttr garbage")
 }
@@ -84,6 +84,30 @@ eq(hour12("06:30"), "06:30", "hour12 passes 24h through")
   const early = computeSchedule(sun, cfg, epochToday("03:00"))
   eq(early.period, "night", "03:00 is night")
   eq(early.next_epoch, epochToday("06:00"), "03:00 switches at today's sunrise")
+}
+
+// ---- cross-timezone locations --------------------------------------------------
+// wttr.in returns sunrise/sunset as wall time at the location; the tz offset
+// must drive the epoch conversion, not the system timezone.
+{
+  const tzSec = 13 * 3600 // Auckland in NZDT
+  const t = epochToday("06:04", tzSec)
+  eq((t + tzSec) % 86400, 6 * 3600 + 4 * 60, "epochToday honors location tz")
+  eq(epochTomorrow("06:04", tzSec) - t, 86400, "tomorrow is one day later")
+  const sun = { sunrise: "06:00", sunset: "20:00", tomorrowSunrise: "06:00", tz: tzSec }
+  const cfg = { day_theme: "Day", night_theme: "Night", day_wallpaper: "", night_wallpaper: "" }
+  eq(computeSchedule(sun, cfg, epochToday("12:00", tzSec)).period, "day", "location-local noon is day")
+  eq(computeSchedule(sun, cfg, epochToday("23:00", tzSec)).period, "night", "location-local 23:00 is night")
+  const withTz = JSON.stringify({
+    nearest_area: [{ timezone: [{ utcoffset: "+13.0" }] }],
+    weather: [{ astronomy: [{ sunrise: "06:00 AM", sunset: "08:00 PM" }] }]
+  })
+  eq(parseWttr(withTz).tz, 13 * 3600, "parseWttr reads utcoffset")
+  const neg = JSON.stringify({
+    nearest_area: [{ timezone: [{ utcoffset: "-5.5" }] }],
+    weather: [{ astronomy: [{ sunrise: "06:00 AM", sunset: "08:00 PM" }] }]
+  })
+  eq(parseWttr(neg).tz, -19800, "parseWttr handles negative/fractional offset")
 }
 
 // ---- location query (mirrors the weather widget) ----------------------------

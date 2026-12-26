@@ -21,8 +21,11 @@ BarWidget {
   property var shell: null
   readonly property string home: Quickshell.env("HOME") || ""
   readonly property string statePath: home + "/.local/state/omarchy/sun-theme-state.json"
-  readonly property string dayWallpaperPath: home + "/.config/omarchy/backgrounds/day.png"
-  readonly property string nightWallpaperPath: home + "/.config/omarchy/backgrounds/night.png"
+  // No built-in default: previewing a hardcoded ~/.config/omarchy/
+  // backgrounds/day.png that usually does not exist spams Image warnings.
+  // Empty means the panel shows its placeholder until a wallpaper is picked.
+  readonly property string dayWallpaperPath: ""
+  readonly property string nightWallpaperPath: ""
 
   onBarChanged: injectPanel()
   onSettingsChanged: injectPanel()

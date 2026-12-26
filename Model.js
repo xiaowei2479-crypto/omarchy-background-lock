@@ -119,25 +119,38 @@ function epochToTime(epoch) {
   return pad2(d.getHours()) + ":" + pad2(d.getMinutes())
 }
 
-// "HH:MM" (24h) -> epoch seconds for that time today (local).
-function epochToday(hhmm24) {
+// "HH:MM" (24h) -> epoch seconds for that wall-clock time.
+// tzSec: the LOCATION's UTC offset in seconds (from wttr.in). When given,
+// HH:MM is interpreted as wall time at the location, not in the system
+// timezone, so a location in another timezone schedules correctly.
+// dayOffset: 0 = the location's today, 1 = tomorrow. Date arithmetic (not
+// +86400) keeps the wall clock correct across DST transitions.
+function epochFor(hhmm24, dayOffset, tzSec) {
   var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm24 || "").trim())
   if (!m) return 0
-  var d = new Date()
-  d.setHours(parseInt(m[1], 10), parseInt(m[2], 10), 0, 0)
-  return Math.floor(d.getTime() / 1000)
+  var h = parseInt(m[1], 10), mi = parseInt(m[2], 10)
+  if (tzSec === undefined || tzSec === null) {
+    var d = new Date()
+    d.setDate(d.getDate() + (dayOffset || 0))
+    d.setHours(h, mi, 0, 0)
+    return Math.floor(d.getTime() / 1000)
+  }
+  // Location-local "today" is the UTC calendar date of (now + offset).
+  var now = Math.floor(Date.now() / 1000)
+  var ld = new Date((now + tzSec) * 1000)
+  var epoch = Date.UTC(ld.getUTCFullYear(), ld.getUTCMonth(),
+                       ld.getUTCDate() + (dayOffset || 0), h, mi, 0) / 1000
+  return Math.floor(epoch - tzSec)
 }
 
-// "HH:MM" (24h) -> epoch seconds for that time tomorrow (local).
-// Date arithmetic, not +86400, so the wall-clock time stays correct
-// across DST transitions.
-function epochTomorrow(hhmm24) {
-  var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm24 || "").trim())
-  if (!m) return 0
-  var d = new Date()
-  d.setDate(d.getDate() + 1)
-  d.setHours(parseInt(m[1], 10), parseInt(m[2], 10), 0, 0)
-  return Math.floor(d.getTime() / 1000)
+// "HH:MM" (24h) -> epoch seconds for that time today.
+function epochToday(hhmm24, tzSec) {
+  return epochFor(hhmm24, 0, tzSec)
+}
+
+// "HH:MM" (24h) -> epoch seconds for that time tomorrow.
+function epochTomorrow(hhmm24, tzSec) {
+  return epochFor(hhmm24, 1, tzSec)
 }
 
 // Basename without extension, humanized ("3-omarchy-plants.png" -> "3. omarchy plants")
@@ -153,8 +166,11 @@ function wallpaperLabel(path) {
 // wttr.in parsing
 // ---------------------------------------------------------------------------
 
-// Parse wttr.in ?format=j1 -> { sunrise, sunset, tomorrowSunrise } in 24h
-// "HH:MM", or null when the payload does not carry two days of astronomy.
+// Parse wttr.in ?format=j1 -> { sunrise, sunset, tomorrowSunrise, tz },
+// where the sun times are 24h "HH:MM" wall time at the location and tz is
+// the location's UTC offset in seconds (or null when unknown, falling back
+// to the system timezone). Returns null when the payload does not carry two
+// days of astronomy.
 function parseWttr(text) {
   var data = parseState(text)
   var weather = data.weather
@@ -170,7 +186,24 @@ function parseWttr(text) {
   return {
     sunrise: hour12(today.sunrise),
     sunset: hour12(today.sunset),
-    tomorrowSunrise: hour12(tomorrow && tomorrow.sunrise ? tomorrow.sunrise : today.sunrise)
+    tomorrowSunrise: hour12(tomorrow && tomorrow.sunrise ? tomorrow.sunrise : today.sunrise),
+    tz: parseUtcOffsetSec(data)
+  }
+}
+
+// wttr.in j1 carries the location's UTC offset as "+8.0" hours under
+// nearest_area[0].timezone[0].utcoffset. Returns seconds, or null.
+function parseUtcOffsetSec(data) {
+  try {
+    var areas = data.nearest_area
+    if (!areas || !areas.length) return null
+    var zones = areas[0].timezone
+    if (!zones || !zones.length) return null
+    var hours = parseFloat(zones[0].utcoffset)
+    if (isNaN(hours)) return null
+    return Math.round(hours * 3600)
+  } catch (e) {
+    return null
   }
 }
 
@@ -184,9 +217,9 @@ function parseWttr(text) {
 //   nowEpoch: seconds
 // Returns a state object matching what the bar widget / panel display.
 function computeSchedule(sun, config, nowEpoch) {
-  var tsSr = epochToday(sun.sunrise)
-  var tsSs = epochToday(sun.sunset)
-  var tmSr = epochTomorrow(sun.tomorrowSunrise)
+  var tsSr = epochToday(sun.sunrise, sun.tz)
+  var tsSs = epochToday(sun.sunset, sun.tz)
+  var tmSr = epochTomorrow(sun.tomorrowSunrise, sun.tz)
 
   var period, theme, nextEpoch, label
   if (nowEpoch >= tsSr && nowEpoch < tsSs) {
