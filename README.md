@@ -36,6 +36,17 @@ Then place the widget where you like it:
 omarchy bar move xiaowei2479.background-lock --section center
 ```
 
+### Upgrading
+
+```bash
+omarchy plugin update xiaowei2479.background-lock --yes
+omarchy-restart-shell   # required: the running background service only
+                        # picks up new code on a full shell restart
+```
+
+`omarchy-shell shell reloadPlugins` alone is not enough — the service
+keeps running its old logic until the shell restarts.
+
 ## Uninstall
 
 ```bash
