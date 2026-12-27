@@ -245,16 +245,18 @@ Item {
   }
 
   // The moment an override should lapse: switching to day holds until the next
-  // sunset, switching to night until the next sunrise.
+  // sunset, switching to night until the next sunrise. Sun times are wall
+  // time at the location, so the same tz offset as the schedule applies.
   function nextBoundaryFor(period) {
     if (!root.sunTimes) return 0
+    var tz = root.sunTimes.tz
     var now = nowEpoch()
     if (period === "day") {
-      var ss = Model.epochToday(root.sunTimes.sunset)
-      return now < ss ? ss : ss + 86400
+      var ss = Model.epochToday(root.sunTimes.sunset, tz)
+      return now < ss ? ss : Model.epochTomorrow(root.sunTimes.sunset, tz)
     }
-    var sr = Model.epochToday(root.sunTimes.sunrise)
-    return now < sr ? sr : Model.epochTomorrow(root.sunTimes.tomorrowSunrise)
+    var sr = Model.epochToday(root.sunTimes.sunrise, tz)
+    return now < sr ? sr : Model.epochTomorrow(root.sunTimes.tomorrowSunrise, tz)
   }
 
   // ---- scheduling tick ------------------------------------------------------
