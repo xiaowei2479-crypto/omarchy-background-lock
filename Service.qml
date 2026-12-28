@@ -63,7 +63,10 @@ Item {
     watchChanges: true
     printErrors: false
     onLoaded: root.onConfig(configFile.text())
-    onLoadFailed: root.onConfig("")
+    // Seed only when the config is genuinely absent. Any other read failure
+    // (permissions, transient I/O) must not lead to a seed write, which
+    // could clobber settings saved or restored during startup.
+    onLoadFailed: function(error) { if (error === FileViewError.FileNotFound) root.onConfig("") }
     onFileChanged: reload()
   }
 
@@ -125,10 +128,13 @@ Item {
     if (!notifyProc.running) notifyProc.running = true
   }
 
+  // Create-if-absent: the final link(2) fails when the config already
+  // exists (saved/restored between our failed read and now), leaving the
+  // user's file untouched; mv -fT would silently replace it.
   Process {
     id: seedWriter
     property string content: ""
-    command: ["sh", "-c", "h=$(realpath -- \"$HOME\") && b=$(realpath -m -- \"$HOME/.local/state/omarchy\") && f=${2##*/} && d=$(dirname \"$2\") && r=$(realpath -m -- \"$d\") && case \"$b\" in \"$h/.local/state/omarchy\"|\"$h/.local/state/omarchy\"/*) ;; *) exit 1;; esac && case \"$r\" in \"$b\"|\"$b\"/*) ;; *) exit 1;; esac && mkdir -p \"$r\" && [ \"$(realpath -- \"$r\")\" = \"$r\" ] && t=$(mktemp \"$r/.cfg.XXXXXX\") && printf %s \"$1\" > \"$t\" && mv -fT \"$t\" \"$r/$f\"", "w", seedWriter.content, root.configPath]
+    command: ["sh", "-c", "h=$(realpath -- \"$HOME\") && b=$(realpath -m -- \"$HOME/.local/state/omarchy\") && f=${2##*/} && d=$(dirname \"$2\") && r=$(realpath -m -- \"$d\") && case \"$b\" in \"$h/.local/state/omarchy\"|\"$h/.local/state/omarchy\"/*) ;; *) exit 1;; esac && case \"$r\" in \"$b\"|\"$b\"/*) ;; *) exit 1;; esac && mkdir -p \"$r\" && [ \"$(realpath -- \"$r\")\" = \"$r\" ] && t=$(mktemp \"$r/.cfg.XXXXXX\") && printf %s \"$1\" > \"$t\" && if ln \"$t\" \"$r/$f\" 2>/dev/null; then rm -f \"$t\"; else rm -f \"$t\"; [ -e \"$r/$f\" -o -L \"$r/$f\" ]; fi", "w", seedWriter.content, root.configPath]
   }
 
   Process {
